@@ -72,7 +72,7 @@
         .settings-panel.active { display: flex; }
         .settings-panel h3 { font-size: 18px; margin-bottom: 10px; text-align: center; }
         .settings-item { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 10px 15px; border-radius: 8px; border: 1px solid var(--border); }
-        .settings-item button { background: var(--primary); color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        .settings-item button { background: var(--primary); color: #fff; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; transition: 0.3s; }
         .settings-item button:hover { background: var(--primary-hover); }
         .cart-badge { background: #e88a8a; color: #fff; border-radius: 50%; padding: 2px 8px; font-size: 12px; margin-left: 5px; font-weight: bold; }
 
@@ -94,14 +94,16 @@
         .grid-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 30px; }
         .card { background: var(--card-bg); border-radius: 15px; overflow: hidden; box-shadow: 0 5px 20px var(--shadow); transition: transform 0.3s; position: relative; display: flex; flex-direction: column; }
         .card:hover { transform: translateY(-5px); }
-        .card img { width: 100%; height: 250px; object-fit: cover; }
+        .img-wrapper { width: 100%; height: 250px; background: #f0f0f0; position: relative; overflow: hidden; }
+        .img-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+        
         .card-info { padding: 20px; display: flex; flex-direction: column; flex-grow: 1; }
         .card-info h3 { font-size: 20px; margin-bottom: 8px; }
         .card-info p { font-size: 14px; margin-bottom: 12px; opacity: 0.8; }
         .card-info strong { color: var(--primary); font-size: 18px; margin-bottom: 15px; }
         .add-to-cart-btn { background: var(--bg); border: 1px solid var(--primary); color: var(--primary); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; transition: 0.3s; margin-top: auto; }
         .add-to-cart-btn:hover { background: var(--primary); color: #fff; }
-        .fav-btn { position: absolute; top: 15px; right: 15px; background: #fff; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; transition: 0.2s; }
+        .fav-btn { position: absolute; top: 15px; right: 15px; background: #fff; border: none; border-radius: 50%; width: 40px; height: 40px; font-size: 20px; cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,0.1); display: flex; justify-content: center; align-items: center; transition: 0.2s; z-index: 2; }
         .fav-btn:hover { transform: scale(1.1); }
 
         /* === О НАС И ПРЕИМУЩЕСТВА === */
@@ -144,8 +146,25 @@
         .modal.active { display: flex; }
         .modal-content { background: var(--card-bg); padding: 30px; border-radius: 15px; width: 90%; max-width: 400px; position: relative; max-height: 80vh; overflow-y: auto; }
         .close-btn { position: absolute; top: 10px; right: 15px; font-size: 30px; cursor: pointer; color: var(--text); }
+        
+        /* Стили для списков в модалках */
         #fav-list, #cart-list { list-style: none; margin-top: 20px; }
-        #fav-list li, #cart-list li { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; }
+        #fav-list li, #cart-list li { padding: 10px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        
+        /* Кнопка удаления (крестик) */
+        .remove-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            color: #e88a8a; /* Красноватый цвет для удаления */
+            padding: 5px;
+            transition: transform 0.2s, color 0.2s;
+        }
+        .remove-btn:hover {
+            transform: scale(1.2);
+            color: #d9534f;
+        }
 
         /* === МОБИЛЬНАЯ ВЕРСИЯ === */
         @media (max-width: 900px) {
@@ -168,41 +187,52 @@
         <div class="logo">Lumina<span>Jewelry</span></div>
         
         <nav class="nav" id="nav-menu">
-            <a href="#catalog">Галерея</a>
-            <a href="#about">О нас</a>
-            <a href="#materials">Материалы</a>
-            <a href="#order">Заказ</a>
+            <a href="#catalog" data-i18n="nav_gallery">Галерея</a>
+            <a href="#about" data-i18n="nav_about">О нас</a>
+            <a href="#materials" data-i18n="nav_materials">Материалы</a>
+            <a href="#order" data-i18n="nav_order">Заказ</a>
         </nav>
 
         <div class="nav-actions">
             <button id="theme-toggle" class="icon-btn" aria-label="Сменить тему">🌙</button>
-            <button id="open-fav-btn" class="fav-link-btn">❤️ Избранное (<span id="fav-count">0</span>)</button>
+            <button id="open-fav-btn" class="fav-link-btn">
+                <span data-i18n="fav_btn_text">❤️ Избранное</span> (<span id="fav-count">0</span>)
+            </button>
             <button class="menu-btn" id="toggle-menu" aria-label="Меню">☰</button>
 
             <div class="settings-panel" id="settings-panel">
-                <h3>Настройки</h3>
+                <h3 data-i18n="settings_title">Настройки</h3>
+                
                 <div class="settings-item">
-                    <span>🛒 Корзина <span class="cart-badge" id="cart-count">0</span></span>
-                    <button id="open-cart-btn">Открыть</button>
+                    <span><span data-i18n="settings_cart_text">🛒 Корзина</span> <span class="cart-badge" id="cart-count">0</span></span>
+                    <button id="open-cart-btn" data-i18n="settings_open">Открыть</button>
                 </div>
                 <div class="settings-item">
-                    <span>🔊 Озвучка</span>
-                    <button id="speak-btn">Слушать</button>
+                    <span data-i18n="settings_voice">🔊 Озвучка</span>
+                    <button id="speak-btn" data-i18n="settings_listen">Слушать</button>
                 </div>
                 <div class="settings-item">
-                    <span>🌓 Контрастность</span>
-                    <button id="contrast-btn">Вкл/Выкл</button>
+                    <span data-i18n="settings_contrast">🌓 Контрастность</span>
+                    <button id="contrast-btn" data-i18n="settings_toggle">Вкл/Выкл</button>
                 </div>
                 <div class="settings-item">
-                    <span>🔠 Шрифт</span>
+                    <span data-i18n="settings_font">🔠 Шрифт</span>
                     <div>
                         <button id="font-minus">A-</button>
                         <button id="font-plus">A+</button>
                     </div>
                 </div>
                 <div class="settings-item">
-                    <span>⬆️ Наверх</span>
-                    <button id="scroll-top">Вверх</button>
+                    <span data-i18n="settings_up">⬆️ Наверх</span>
+                    <button id="scroll-top" data-i18n="settings_up_btn">Вверх</button>
+                </div>
+                <div class="settings-item">
+                    <span data-i18n="settings_down">⬇️ Вниз</span>
+                    <button id="scroll-bottom" data-i18n="settings_down_btn">Вниз</button>
+                </div>
+                <div class="settings-item">
+                    <span data-i18n="settings_lang">🌐 Язык / Lang</span>
+                    <button id="lang-toggle">EN</button>
                 </div>
             </div>
         </div>
@@ -210,17 +240,17 @@
 
     <main id="main-content">
         <section id="hero" class="hero">
-            <h1>Уникальные украшения ручной работы</h1>
-            <p>Создаем изделия из натуральных камней и серебра с любовью.</p>
-            <a href="#catalog" class="btn">Смотреть коллекцию</a>
+            <h1 data-i18n="hero_title">Уникальные украшения ручной работы</h1>
+            <p data-i18n="hero_subtitle">Создаем изделия из натуральных камней и серебра с любовью.</p>
+            <a href="#catalog" class="btn" data-i18n="hero_btn">Смотреть коллекцию</a>
         </section>
 
         <section id="catalog" class="catalog">
-            <h2>Наши изделия</h2>
+            <h2 data-i18n="catalog_title">Наши изделия</h2>
             <div class="filters">
-                <button class="filter-btn active" data-filter="all">Все</button>
-                <button class="filter-btn" data-filter="silver">Серебро</button>
-                <button class="filter-btn" data-filter="stone">Камни</button>
+                <button class="filter-btn active" data-filter="all" data-i18n="filter_all">Все</button>
+                <button class="filter-btn" data-filter="silver" data-i18n="filter_silver">Серебро</button>
+                <button class="filter-btn" data-filter="stone" data-i18n="filter_stone">Камни</button>
             </div>
             <div class="grid-container" id="product-grid"></div>
         </section>
@@ -228,40 +258,60 @@
         <section id="about" class="about-section">
             <div class="about-content">
                 <div class="about-text">
-                    <h2>О нашей мастерской</h2>
-                    <p>Мы создаем украшения, которые становятся частью вашей истории. Наша мастерская работает с 2018 года. Мы используем только натуральные камни и серебро 925 пробы.</p>
-                    <p>Каждое изделие проходит ручную обработку. Мы не делаем масс-маркет — мы создаем уникальные вещи с душой.</p>
+                    <h2 data-i18n="about_title">О нашей мастерской</h2>
+                    <p data-i18n="about_p1">Мы создаем украшения, которые становятся частью вашей истории. Наша мастерская работает с 2018 года. Мы используем только натуральные камни и серебро 925 пробы.</p>
+                    <p data-i18n="about_p2">Каждое изделие проходит ручную обработку. Мы не делаем масс-маркет — мы создаем уникальные вещи с душой.</p>
                 </div>
-                <!-- Здесь используем вашу картинку -->
-                <img src="uiwber.jpg" alt="О мастерской" class="about-img">
+                <img src="images/uiwber.jpg" alt="О мастерской" class="about-img" onerror="this.src='https://via.placeholder.com/600x400?text=Photo+Not+Found'">
             </div>
         </section>
 
         <section id="materials" class="materials">
-            <h2>Наши материалы</h2>
+            <h2 data-i18n="materials_title">Наши материалы</h2>
             <div class="features">
-                <div class="feature-card"><h3>Натуральные камни</h3><p>Лазурит, малахит, аметист.</p></div>
-                <div class="feature-card"><h3>Серебро 925</h3><p>Гипоаллергенные сплавы.</p></div>
-                <div class="feature-card"><h3>Ручная работа</h3><p>Уникальный дизайн.</p></div>
+                <div class="feature-card">
+                    <h3 data-i18n="mat_stones">Натуральные камни</h3>
+                    <p data-i18n="mat_stones_p">Лазурит, малахит, аметист.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-i18n="mat_silver">Серебро 925</h3>
+                    <p data-i18n="mat_silver_p">Гипоаллергенные сплавы.</p>
+                </div>
+                <div class="feature-card">
+                    <h3 data-i18n="mat_handmade">Ручная работа</h3>
+                    <p data-i18n="mat_handmade_p">Уникальный дизайн.</p>
+                </div>
             </div>
         </section>
 
         <section id="reviews" class="reviews-section">
-            <h2>Отзывы наших клиентов</h2>
+            <h2 data-i18n="reviews_title">Отзывы наших клиентов</h2>
             <div class="reviews-grid">
-                <div class="review-card"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Заказывала серьги. Очень довольна!"</p><h4>— Анна С.</h4></div>
-                <div class="review-card"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Покупал кольцо в подарок. Жена в восторге!"</p><h4>— Дмитрий К.</h4></div>
-                <div class="review-card"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Очень нравится индивидуальный подход."</p><h4>— Екатерина М.</h4></div>
+                <div class="review-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p data-i18n="rev_1_text">"Заказывала серьги. Очень довольна!"</p>
+                    <h4>— Анна С.</h4>
+                </div>
+                <div class="review-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p data-i18n="rev_2_text">"Покупал кольцо в подарок. Жена в восторге!"</p>
+                    <h4>— Дмитрий К.</h4>
+                </div>
+                <div class="review-card">
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <p data-i18n="rev_3_text">"Очень нравится индивидуальный подход."</p>
+                    <h4>— Екатерина М.</h4>
+                </div>
             </div>
         </section>
 
         <section id="order" class="order-section">
-            <h2>Оставить заказ</h2>
+            <h2 data-i18n="order_title">Оставить заказ</h2>
             <form id="order-form" class="order-form" novalidate>
-                <input type="text" id="name" placeholder="Ваше имя" required>
-                <input type="email" id="email" placeholder="Ваш Email" required>
-                <textarea id="message" placeholder="Какое украшение вас интересует?" required></textarea>
-                <button type="submit" class="btn">Отправить заявку</button>
+                <input type="text" id="name" data-i18n="order_name_ph" placeholder="Ваше имя" required>
+                <input type="email" id="email" data-i18n="order_email_ph" placeholder="Ваш Email" required>
+                <textarea id="message" data-i18n="order_msg_ph" placeholder="Какое украшение вас интересует?" required></textarea>
+                <button type="submit" class="btn" data-i18n="order_btn">Отправить заявку</button>
                 <p id="form-message" class="form-message"></p>
             </form>
         </section>
@@ -271,20 +321,20 @@
         <div class="footer-content">
             <div class="footer-info">
                 <h3>Lumina Jewelry</h3>
-                <p>Мастерская украшений ручной работы.</p>
+                <p data-i18n="footer_desc">Мастерская украшений ручной работы.</p>
                 <div class="socials"><a href="#">VK</a><a href="#">Telegram</a><a href="#">WhatsApp</a></div>
             </div>
             <div class="footer-contacts">
-                <h3>Контакты</h3>
-                <p>Телефон: +7 (999) 123-45-67</p>
-                <p>Email: info@lumina-jewelry.ru</p>
-                <p>Адрес: г. Москва, ул. Творческая, д. 1</p>
+                <h3 data-i18n="footer_contacts">Контакты</h3>
+                <p data-i18n="footer_phone">Телефон: +7 (999) 123-45-67</p>
+                <p data-i18n="footer_email">Email: info@lumina-jewelry.ru</p>
+                <p data-i18n="footer_addr">Адрес: г. Москва, ул. Творческая, д. 1</p>
             </div>
             <div class="footer-subscribe">
-                <h3>Узнать о новинках</h3>
+                <h3 data-i18n="footer_news">Узнать о новинках</h3>
                 <form id="subscribe-form" class="subscribe-form">
-                    <input type="email" placeholder="Ваш Email" required>
-                    <button type="submit" class="btn">Подписаться</button>
+                    <input type="email" data-i18n="order_email_ph" placeholder="Ваш Email" required>
+                    <button type="submit" class="btn" data-i18n="footer_subscribe_btn">Подписаться</button>
                 </form>
                 <p id="sub-msg" style="color: var(--primary); font-size: 14px; margin-top: 10px;"></p>
             </div>
@@ -295,7 +345,7 @@
     <div class="modal" id="fav-modal">
         <div class="modal-content">
             <span class="close-btn" id="close-modal">&times;</span>
-            <h2>Ваше избранное</h2>
+            <h2 data-i18n="fav_modal_title">Ваше избранное</h2>
             <ul id="fav-list"></ul>
         </div>
     </div>
@@ -303,22 +353,91 @@
     <div class="modal" id="cart-modal">
         <div class="modal-content">
             <span class="close-btn" id="close-cart-modal">&times;</span>
-            <h2>Ваша корзина</h2>
+            <h2 data-i18n="cart_modal_title">Ваша корзина</h2>
             <ul id="cart-list"></ul>
-            <h3 style="margin-top: 20px; text-align: right; color: var(--primary);">Итого: <span id="cart-total">0</span> ₽</h3>
+            <h3 style="margin-top: 20px; text-align: right; color: var(--primary);"><span data-i18n="cart_total">Итого:</span> <span id="cart-total">0</span> ₽</h3>
         </div>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            // ВСТАВЛЯЕМ ВАШИ ФОТОГРАФИИ ПО КОНТЕКСТУ
+            // === СЛОВАРИ ДЛЯ ПЕРЕВОДА ===
+            const translations = {
+                ru: {
+                    nav_gallery: "Галерея", nav_about: "О нас", nav_materials: "Материалы", nav_order: "Заказ",
+                    fav_btn_text: "❤️ Избранное", settings_title: "Настройки",
+                    settings_cart_text: "🛒 Корзина", settings_open: "Открыть",
+                    settings_voice: "🔊 Озвучка", settings_listen: "Слушать",
+                    settings_contrast: "🌓 Контрастность", settings_toggle: "Вкл/Выкл",
+                    settings_font: "🔠 Шрифт", settings_up: "⬆️ Наверх", settings_up_btn: "Вверх",
+                    settings_down: "⬇️ Вниз", settings_down_btn: "Вниз", settings_lang: "🌐 Язык",
+                    hero_title: "Уникальные украшения ручной работы", 
+                    hero_subtitle: "Создаем изделия из натуральных камней и серебра с любовью.", 
+                    hero_btn: "Смотреть коллекцию",
+                    catalog_title: "Наши изделия", filter_all: "Все", filter_silver: "Серебро", filter_stone: "Камни",
+                    about_title: "О нашей мастерской", 
+                    about_p1: "Мы создаем украшения, которые становятся частью вашей истории. Наша мастерская работает с 2018 года. Мы используем только натуральные камни и серебро 925 пробы.", 
+                    about_p2: "Каждое изделие проходит ручную обработку. Мы не делаем масс-маркет — мы создаем уникальные вещи с душой.",
+                    materials_title: "Наши материалы", 
+                    mat_stones: "Натуральные камни", mat_stones_p: "Лазурит, малахит, аметист.", 
+                    mat_silver: "Серебро 925", mat_silver_p: "Гипоаллергенные сплавы.", 
+                    mat_handmade: "Ручная работа", mat_handmade_p: "Уникальный дизайн.",
+                    reviews_title: "Отзывы наших клиентов", 
+                    rev_1_text: "\"Заказывала серьги. Очень довольна!\"", 
+                    rev_2_text: "\"Покупал кольцо в подарок. Жена в восторге!\"", 
+                    rev_3_text: "\"Очень нравится индивидуальный подход.\"",
+                    order_title: "Оставить заказ", 
+                    order_name_ph: "Ваше имя", order_email_ph: "Ваш Email", order_msg_ph: "Какое украшение вас интересует?", order_btn: "Отправить заявку",
+                    footer_desc: "Мастерская украшений ручной работы.", footer_contacts: "Контакты", 
+                    footer_phone: "Телефон: +7 (999) 123-45-67", footer_email: "Email: info@lumina-jewelry.ru", 
+                    footer_addr: "Адрес: г. Москва, ул. Творческая, д. 1", footer_news: "Узнать о новинках", footer_subscribe_btn: "Подписаться",
+                    fav_modal_title: "Ваше избранное", cart_modal_title: "Ваша корзина", cart_total: "Итого:", cart_empty: "Пусто", 
+                    card_add: "В корзину", card_added: "Добавлено!", msg_order: "Заявка отправлена!", msg_sub: "Спасибо за подписку!",
+                    remove: "Удалить" // Новый ключ
+                },
+                en: {
+                    nav_gallery: "Gallery", nav_about: "About", nav_materials: "Materials", nav_order: "Order",
+                    fav_btn_text: "❤️ Favorites", settings_title: "Settings",
+                    settings_cart_text: "🛒 Cart", settings_open: "Open",
+                    settings_voice: "🔊 Voice", settings_listen: "Listen",
+                    settings_contrast: "🌓 Contrast", settings_toggle: "On/Off",
+                    settings_font: "🔠 Font", settings_up: "⬆️ Top", settings_up_btn: "Up",
+                    settings_down: "⬇️ Bottom", settings_down_btn: "Down", settings_lang: "🌐 Language",
+                    hero_title: "Unique Handcrafted Jewelry", 
+                    hero_subtitle: "We create pieces from natural stones and silver with love.", 
+                    hero_btn: "View Collection",
+                    catalog_title: "Our Products", filter_all: "All", filter_silver: "Silver", filter_stone: "Stones",
+                    about_title: "About Our Workshop", 
+                    about_p1: "We create jewelry that becomes part of your story. Our workshop has been operating since 2018. We use only natural stones and 925 silver.", 
+                    about_p2: "Each piece is handcrafted. We don't do mass-market — we create unique items with soul.",
+                    materials_title: "Our Materials", 
+                    mat_stones: "Natural Stones", mat_stones_p: "Lapis lazuli, malachite, amethyst.", 
+                    mat_silver: "925 Silver", mat_silver_p: "Hypoallergenic alloys.", 
+                    mat_handmade: "Handmade", mat_handmade_p: "Unique design.",
+                    reviews_title: "Customer Reviews", 
+                    rev_1_text: "\"Ordered earrings. Very happy!\"", 
+                    rev_2_text: "\"Bought a ring as a gift. Wife is thrilled!\"", 
+                    rev_3_text: "\"I really like the individual approach.\"",
+                    order_title: "Place an Order", 
+                    order_name_ph: "Your name", order_email_ph: "Your email", order_msg_ph: "What jewelry are you interested in?", order_btn: "Submit Request",
+                    footer_desc: "Handcrafted jewelry workshop.", footer_contacts: "Contacts", 
+                    footer_phone: "Phone: +7 (999) 123-45-67", footer_email: "Email: info@lumina-jewelry.ru", 
+                    footer_addr: "Address: Moscow, Tvorcheskaya st., 1", footer_news: "Subscribe to News", footer_subscribe_btn: "Subscribe",
+                    fav_modal_title: "Your Favorites", cart_modal_title: "Your Cart", cart_total: "Total:", cart_empty: "Empty", 
+                    card_add: "Add to Cart", card_added: "Added!", msg_order: "Request sent!", msg_sub: "Thank you for subscribing!",
+                    remove: "Remove" // Новый ключ
+                }
+            };
+
+            // === ДАННЫЕ ТОВАРОВ ===
             const products = [
-                { id: 1, name: "Серьги 'Аметист'", price: 4500, material: "Серебро, аметист", category: "stone", img: "ring.jpg" },
-                { id: 2, name: "Колье 'Лазурит'", price: 6200, material: "Серебро, лазурит", category: "stone", img: "heik.jpg" },
-                { id: 3, name: "Браслет 'Малахит'", price: 3800, material: "Медь, малахит", category: "stone", img: "jeow.jpg" },
-                { id: 4, name: "Кольцо 'Роза'", price: 5000, material: "Серебро 925", category: "silver", img: "uiwber.jpg" }
+                { id: 1, name: {ru: "Серьги 'Аметист'", en: "Amethyst Earrings"}, price: 4500, material: {ru: "Серебро, аметист", en: "Silver, amethyst"}, category: "stone", img: "images/ring.jpg" },
+                { id: 2, name: {ru: "Колье 'Лазурит'", en: "Lapis Lazuli Necklace"}, price: 6200, material: {ru: "Серебро, лазурит", en: "Silver, lapis lazuli"}, category: "stone", img: "images/heik.jpg" },
+                { id: 3, name: {ru: "Браслет 'Малахит'", en: "Malachite Bracelet"}, price: 3800, material: {ru: "Медь, малахит", en: "Copper, malachite"}, category: "stone", img: "images/jeow.jpg" },
+                { id: 4, name: {ru: "Кольцо 'Роза'", en: "Rose Ring"}, price: 5000, material: {ru: "Серебро 925", en: "925 Silver"}, category: "silver", img: "images/uiwber.jpg" }
             ];
 
+            let currentLang = localStorage.getItem('lang') || 'ru';
             let favorites = JSON.parse(localStorage.getItem('jewelryFavorites')) || [];
             let cart = JSON.parse(localStorage.getItem('jewelryCart')) || [];
             let currentFilter = 'all';
@@ -334,6 +453,30 @@
             const toggleMenuBtn = document.getElementById('toggle-menu');
             const navMenu = document.getElementById('nav-menu');
             const settingsPanel = document.getElementById('settings-panel');
+            const langToggleBtn = document.getElementById('lang-toggle');
+
+            // === ФУНКЦИЯ ПЕРЕВОДА ===
+            function applyTranslations() {
+                document.querySelectorAll('[data-i18n]').forEach(el => {
+                    const key = el.getAttribute('data-i18n');
+                    if (translations[currentLang][key]) {
+                        if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                            el.placeholder = translations[currentLang][key];
+                        } else {
+                            el.textContent = translations[currentLang][key];
+                        }
+                    }
+                });
+                langToggleBtn.textContent = currentLang === 'ru' ? 'EN' : 'RU';
+                
+                renderProducts();
+                if (cartModal.classList.contains('active')) {
+                    updateCartUI();
+                }
+                if (modal.classList.contains('active')) {
+                    updateFavUI();
+                }
+            }
 
             // === УНИВЕРСАЛЬНАЯ КНОПКА МЕНЮ ===
             toggleMenuBtn.addEventListener('click', (e) => {
@@ -350,6 +493,13 @@
                 link.addEventListener('click', () => {
                     navMenu.classList.remove('active');
                 });
+            });
+
+            // === ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА ===
+            langToggleBtn.addEventListener('click', () => {
+                currentLang = currentLang === 'ru' ? 'en' : 'ru';
+                localStorage.setItem('lang', currentLang);
+                applyTranslations();
             });
 
             // === ТЕМА ===
@@ -383,18 +533,21 @@
                     const isFav = favorites.includes(product.id);
                     grid.innerHTML += `
                         <div class="card">
-                            <img src="${product.img}" alt="${product.name}">
+                            <div class="img-wrapper">
+                                <img src="${product.img}" alt="${product.name[currentLang]}" onerror="this.src='https://via.placeholder.com/280x250/f0f0f0/888?text=Photo+Not+Found'">
+                            </div>
                             <button class="fav-btn" data-id="${product.id}">${isFav ? '❤️' : '🤍'}</button>
                             <div class="card-info">
-                                <h3>${product.name}</h3>
-                                <p>${product.material}</p>
+                                <h3>${product.name[currentLang]}</h3>
+                                <p>${product.material[currentLang]}</p>
                                 <strong>${product.price} ₽</strong>
-                                <button class="add-to-cart-btn" data-id="${product.id}">В корзину</button>
+                                <button class="add-to-cart-btn" data-id="${product.id}">${translations[currentLang].card_add}</button>
                             </div>
                         </div>
                     `;
                 });
 
+                // Логика кнопок сердечек на главной
                 document.querySelectorAll('.fav-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         const id = parseInt(e.currentTarget.dataset.id);
@@ -410,45 +563,106 @@
                     });
                 });
 
+                // Логика кнопок "В корзину" на главной
                 document.querySelectorAll('.add-to-cart-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         const id = parseInt(e.currentTarget.dataset.id);
                         const product = products.find(p => p.id === id);
                         const existingItem = cart.find(item => item.id === id);
-                        if (existingItem) existingItem.quantity += 1;
-                        else cart.push({ ...product, quantity: 1 });
+                        
+                        if (existingItem) {
+                            existingItem.quantity += 1;
+                        } else {
+                            cart.push({ ...product, quantity: 1 });
+                        }
+                        
                         localStorage.setItem('jewelryCart', JSON.stringify(cart));
                         updateCartCount();
-                        e.currentTarget.textContent = 'Добавлено!';
-                        setTimeout(() => { e.currentTarget.textContent = 'В корзину'; }, 1500);
+                        
+                        e.currentTarget.textContent = translations[currentLang].card_added;
+                        setTimeout(() => { 
+                            e.currentTarget.textContent = translations[currentLang].card_add; 
+                        }, 1500);
                     });
                 });
             }
 
-            // === ИЗБРАННОЕ И КОРЗИНА ===
             function updateCartCount() {
                 cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
             }
 
-            document.getElementById('open-fav-btn').addEventListener('click', () => {
+            // === ОБНОВЛЕНИЕ ИНТЕРФЕЙСА ИЗБРАННОГО ===
+            function updateFavUI() {
                 const list = document.getElementById('fav-list');
-                list.innerHTML = favorites.length === 0 ? '<li>Пусто</li>' : favorites.map(id => {
+                if (favorites.length === 0) {
+                    list.innerHTML = `<li>${translations[currentLang].cart_empty}</li>`;
+                    return;
+                }
+
+                list.innerHTML = favorites.map(id => {
                     const p = products.find(prod => prod.id === id);
-                    return `<li><span>${p.name}</span> <strong>${p.price} ₽</strong></li>`;
+                    if (!p) return '';
+                    return `<li>
+                        <span>${p.name[currentLang]} - <strong>${p.price} ₽</strong></span>
+                        <button class="remove-btn" data-id="${p.id}" title="${translations[currentLang].remove}">❌</button>
+                    </li>`;
                 }).join('');
+
+                // Добавляем событие на клик по крестику в избранном
+                list.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.dataset.id);
+                        favorites = favorites.filter(fId => fId !== id);
+                        localStorage.setItem('jewelryFavorites', JSON.stringify(favorites));
+                        favCount.textContent = favorites.length;
+                        renderProducts(); // Обновляем сердечки на главной странице
+                        updateFavUI(); // Перерисовываем список
+                    });
+                });
+            }
+
+            // === ОБНОВЛЕНИЕ ИНТЕРФЕЙСА КОРЗИНЫ ===
+            function updateCartUI() {
+                const list = document.getElementById('cart-list');
+                let total = 0;
+                
+                if (cart.length === 0) {
+                    list.innerHTML = `<li>${translations[currentLang].cart_empty}</li>`;
+                    document.getElementById('cart-total').textContent = 0;
+                    return;
+                }
+
+                list.innerHTML = cart.map(item => {
+                    total += item.price * item.quantity;
+                    return `<li>
+                        <span>${item.name[currentLang]} (x${item.quantity}) - <strong>${item.price * item.quantity} ₽</strong></span>
+                        <button class="remove-btn" data-id="${item.id}" title="${translations[currentLang].remove}">❌</button>
+                    </li>`;
+                }).join('');
+                
+                document.getElementById('cart-total').textContent = total;
+
+                // Добавляем событие на клик по крестику в корзине
+                list.querySelectorAll('.remove-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const id = parseInt(e.currentTarget.dataset.id);
+                        cart = cart.filter(c => c.id !== id);
+                        localStorage.setItem('jewelryCart', JSON.stringify(cart));
+                        updateCartCount();
+                        updateCartUI(); // Перерисовываем список и сумму
+                    });
+                });
+            }
+
+            document.getElementById('open-fav-btn').addEventListener('click', () => {
+                updateFavUI();
                 modal.classList.add('active');
             });
 
             document.getElementById('open-cart-btn').addEventListener('click', () => {
                 navMenu.classList.remove('active');
                 settingsPanel.classList.remove('active');
-                const list = document.getElementById('cart-list');
-                let total = 0;
-                list.innerHTML = cart.length === 0 ? '<li>Пусто</li>' : cart.map(item => {
-                    total += item.price * item.quantity;
-                    return `<li><span>${item.name} (x${item.quantity})</span> <strong>${item.price * item.quantity} ₽</strong></li>`;
-                }).join('');
-                document.getElementById('cart-total').textContent = total;
+                updateCartUI();
                 cartModal.classList.add('active');
             });
 
@@ -469,9 +683,11 @@
             document.getElementById('speak-btn').addEventListener('click', () => {
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
-                    const text = "Добро пожаловать в мастерскую украшений Люмина. Уникальные украшения ручной работы.";
+                    const text = currentLang === 'ru' 
+                        ? "Добро пожаловать в мастерскую украшений Люмина. Уникальные украшения ручной работы." 
+                        : "Welcome to Lumina Jewelry Workshop. Unique handcrafted jewelry.";
                     const utterance = new SpeechSynthesisUtterance(text);
-                    utterance.lang = 'ru-RU';
+                    utterance.lang = currentLang === 'ru' ? 'ru-RU' : 'en-US';
                     window.speechSynthesis.speak(utterance);
                 }
             });
@@ -482,8 +698,13 @@
             document.getElementById('font-minus').addEventListener('click', () => {
                 if (currentFontSize > 70) { currentFontSize -= 10; document.body.style.fontSize = `${currentFontSize}%`; }
             });
+            
+            // === ПРОКРУТКА ВВЕРХ И ВНИЗ ===
             document.getElementById('scroll-top').addEventListener('click', () => {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            document.getElementById('scroll-bottom').addEventListener('click', () => {
+                window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
             });
 
             // Закрытие по клику вне области
@@ -500,7 +721,7 @@
             document.getElementById('order-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const msg = document.getElementById('form-message');
-                msg.textContent = 'Заявка отправлена!';
+                msg.textContent = translations[currentLang].msg_order;
                 msg.style.color = 'var(--primary)';
                 e.target.reset();
                 setTimeout(() => { msg.textContent = ''; }, 3000);
@@ -509,15 +730,15 @@
             document.getElementById('subscribe-form').addEventListener('submit', (e) => {
                 e.preventDefault();
                 const msg = document.getElementById('sub-msg');
-                msg.textContent = 'Спасибо за подписку!';
+                msg.textContent = translations[currentLang].msg_sub;
                 e.target.reset();
                 setTimeout(() => { msg.textContent = ''; }, 3000);
             });
 
-            // Инициализация
+            // Инициализация при загрузке
             favCount.textContent = favorites.length;
             updateCartCount();
-            renderProducts();
+            applyTranslations();
         });
     </script>
 </body>
