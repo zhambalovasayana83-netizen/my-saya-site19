@@ -82,6 +82,7 @@
         .hero p { font-size: 20px; margin-bottom: 40px; font-weight: 500; }
         .btn { padding: 15px 35px; background: var(--primary); color: #fff; text-decoration: none; border: none; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.3s; box-shadow: 0 4px 15px var(--shadow); }
         .btn:hover { background: var(--primary-hover); transform: translateY(-3px); }
+        .btn:disabled { opacity: 0.6; cursor: wait; }
 
         /* === СЕКЦИИ === */
         .catalog, .materials, .order-section, .reviews-section { padding: 60px 5%; }
@@ -307,11 +308,12 @@
 
         <section id="order" class="order-section">
             <h2 data-i18n="order_title">Оставить заказ</h2>
-            <form id="order-form" class="order-form" novalidate>
-                <input type="text" id="name" data-i18n="order_name_ph" placeholder="Ваше имя" required>
-                <input type="email" id="email" data-i18n="order_email_ph" placeholder="Ваш Email" required>
-                <textarea id="message" data-i18n="order_msg_ph" placeholder="Какое украшение вас интересует?" required></textarea>
-                <button type="submit" class="btn" data-i18n="order_btn">Отправить заявку</button>
+            <form id="order-form" class="order-form" action="https://formspree.io/f/xbggawev" method="POST" novalidate>
+                <input type="text" id="name" name="name" data-i18n="order_name_ph" placeholder="Ваше имя" required>
+                <input type="email" id="email" name="email" data-i18n="order_email_ph" placeholder="Ваш Email" required>
+                <textarea id="message" name="message" data-i18n="order_msg_ph" placeholder="Какое украшение вас интересует?" required></textarea>
+                <input type="hidden" name="subject" value="Новая заявка с сайта Lumina Jewelry">
+                <button type="submit" class="btn" id="order-submit" data-i18n="order_btn">Отправить заявку</button>
                 <p id="form-message" class="form-message"></p>
             </form>
         </section>
@@ -332,9 +334,10 @@
             </div>
             <div class="footer-subscribe">
                 <h3 data-i18n="footer_news">Узнать о новинках</h3>
-                <form id="subscribe-form" class="subscribe-form">
-                    <input type="email" data-i18n="order_email_ph" placeholder="Ваш Email" required>
-                    <button type="submit" class="btn" data-i18n="footer_subscribe_btn">Подписаться</button>
+                <form id="subscribe-form" class="subscribe-form" action="https://formspree.io/f/xbggawev" method="POST">
+                    <input type="email" name="email" data-i18n="order_email_ph" placeholder="Ваш Email" required>
+                    <input type="hidden" name="subject" value="Подписка на новинки Lumina Jewelry">
+                    <button type="submit" class="btn" id="subscribe-submit" data-i18n="footer_subscribe_btn">Подписаться</button>
                 </form>
                 <p id="sub-msg" style="color: var(--primary); font-size: 14px; margin-top: 10px;"></p>
             </div>
@@ -393,7 +396,8 @@
                     footer_addr: "Адрес: г. Москва, ул. Творческая, д. 1", footer_news: "Узнать о новинках", footer_subscribe_btn: "Подписаться",
                     fav_modal_title: "Ваше избранное", cart_modal_title: "Ваша корзина", cart_total: "Итого:", cart_empty: "Пусто", 
                     card_add: "В корзину", card_added: "Добавлено!", msg_order: "Заявка отправлена!", msg_sub: "Спасибо за подписку!",
-                    remove: "Удалить" // Новый ключ
+                    msg_sending: "Отправляем...", msg_error: "Ошибка отправки, попробуйте ещё раз", msg_no_connection: "Нет соединения, попробуйте позже",
+                    remove: "Удалить"
                 },
                 en: {
                     nav_gallery: "Gallery", nav_about: "About", nav_materials: "Materials", nav_order: "Order",
@@ -425,9 +429,13 @@
                     footer_addr: "Address: Moscow, Tvorcheskaya st., 1", footer_news: "Subscribe to News", footer_subscribe_btn: "Subscribe",
                     fav_modal_title: "Your Favorites", cart_modal_title: "Your Cart", cart_total: "Total:", cart_empty: "Empty", 
                     card_add: "Add to Cart", card_added: "Added!", msg_order: "Request sent!", msg_sub: "Thank you for subscribing!",
-                    remove: "Remove" // Новый ключ
+                    msg_sending: "Sending...", msg_error: "Sending failed, please try again", msg_no_connection: "No connection, try again later",
+                    remove: "Remove"
                 }
             };
+
+            // === АДРЕС FORMSPREE (приходит на вашу почту) ===
+            const FORMSPREE_URL = 'https://formspree.io/f/xbggawev';
 
             // === ДАННЫЕ ТОВАРОВ ===
             const products = [
@@ -679,6 +687,59 @@
                 });
             });
 
+            // === ОТПРАВКА ФОРМ НА FORMSPREE ===
+            async function sendToFormspree(form, msgEl, successKey, submitBtn) {
+                const originalText = submitBtn.textContent;
+                msgEl.textContent = translations[currentLang].msg_sending;
+                msgEl.style.color = 'var(--primary)';
+                submitBtn.disabled = true;
+
+                try {
+                    const response = await fetch(FORMSPREE_URL, {
+                        method: 'POST',
+                        body: new FormData(form),
+                        headers: { 'Accept': 'application/json' }
+                    });
+
+                    if (response.ok) {
+                        msgEl.textContent = translations[currentLang][successKey];
+                        msgEl.style.color = 'var(--primary)';
+                        form.reset();
+                    } else {
+                        msgEl.textContent = translations[currentLang].msg_error;
+                        msgEl.style.color = '#d9534f';
+                    }
+                } catch (err) {
+                    msgEl.textContent = translations[currentLang].msg_no_connection;
+                    msgEl.style.color = '#d9534f';
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                    setTimeout(() => { msgEl.textContent = ''; }, 4000);
+                }
+            }
+
+            // === ФОРМЫ ===
+            document.getElementById('order-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendToFormspree(
+                    e.target,
+                    document.getElementById('form-message'),
+                    'msg_order',
+                    document.getElementById('order-submit')
+                );
+            });
+
+            document.getElementById('subscribe-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                sendToFormspree(
+                    e.target,
+                    document.getElementById('sub-msg'),
+                    'msg_sub',
+                    document.getElementById('subscribe-submit')
+                );
+            });
+
             // === НАСТРОЙКИ ===
             document.getElementById('speak-btn').addEventListener('click', () => {
                 if ('speechSynthesis' in window) {
@@ -715,24 +776,6 @@
                     navMenu.classList.remove('active');
                     settingsPanel.classList.remove('active');
                 }
-            });
-
-            // === ФОРМЫ ===
-            document.getElementById('order-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const msg = document.getElementById('form-message');
-                msg.textContent = translations[currentLang].msg_order;
-                msg.style.color = 'var(--primary)';
-                e.target.reset();
-                setTimeout(() => { msg.textContent = ''; }, 3000);
-            });
-
-            document.getElementById('subscribe-form').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const msg = document.getElementById('sub-msg');
-                msg.textContent = translations[currentLang].msg_sub;
-                e.target.reset();
-                setTimeout(() => { msg.textContent = ''; }, 3000);
             });
 
             // Инициализация при загрузке
